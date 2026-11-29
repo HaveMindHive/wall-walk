@@ -25,9 +25,13 @@
  * Borrowed layout (not method): segmenting into cache-sized pieces, pre-laid small-block patterns and popcount
  * counting are standard practice in segmented prime counters such as primesieve; no outside code is used.
  *
- *   wall-walk-fable TOP THREADS [SW] [PW] [T48] [TP] [NPAT] [MINCH]
- * Build: clang -O3 -mcpu=native -o wall-walk-fable wall-walk-fable_v1.0_11-29-2026.c -lpthread
- *        clang -O3 -mcpu=native -DTRIES -o wall-walk-fable-tries wall-walk-fable_v1.0_11-29-2026.c -lpthread
+ * Ponytail build (11-29-2026), from the public wall-walk.c at 02d5ce5: patterns are laid only as far ahead as the longest
+ * turn walked by piece (LA), not the longest turn of all (OV), so a piece is still in the first-level cache when its
+ * blocks land; the pattern pass no longer pads its last group of four with copies. Same landings, same counts.
+ *
+ *   wall-walk TOP THREADS [SW] [PW] [T48] [TP] [NPAT] [MINCH]
+ * Build: clang -O3 -mcpu=native -o wall-walk wall-walk-ponytail_v1.0_11-29-2026.c -lpthread
+ *        clang -O3 -mcpu=native -DTRIES -o wall-walk-tries wall-walk-ponytail_v1.0_11-29-2026.c -lpthread   (-DPROF: time per part)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,7 +59,7 @@ static u64 inv(u64 a, u64 m) {
 #define MAXPAT 64
 #define CHP 4096
 static u32 PATBLK[MAXPAT][5]; static int PATNB[MAXPAT];
-static u64 PLEN[MAXPAT]; static u8 *PAT[MAXPAT]; static int NPAT = 13, NPATP; static u32 PATTOP;
+static u64 PLEN[MAXPAT]; static u8 *PAT[MAXPAT]; static int NPAT = 13; static u32 PATTOP;
 
 /* ---- blocks ---- */
 static u32 *B; static u64 NB, NB0;
@@ -97,8 +101,6 @@ static void walk_blocks(u64 upto) {
         }
         for (u64 i = 0; i < CHP + 64; i++) PAT[p][L + i] = PAT[p][i % L];
     }
-    NPATP = (NPAT + 3) & ~3;
-    for (int p = NPAT; p < NPATP; p++) { PAT[p] = PAT[NPAT - 1]; PLEN[p] = PLEN[NPAT - 1]; }
 }
 static void tables(void) {
     for (int x = 0; x < 30; x++) WIDX[x] = -1;
@@ -123,7 +125,7 @@ static u64 first_closure(u64 b, u64 kfrom, int *step, u64 *mp) {
     return best;
 }
 /* ---- walk ---- */
-static u64 TOP, KMAX, NS, SW, SN, PN, T48, TP, OV, MINCH; static int T; static _Atomic u64 NEXT;
+static u64 TOP, KMAX, NS, SW, SN, PN, T48, TP, OV, LA, MINCH; static int T; static _Atomic u64 NEXT;
 static u64 NCHK; static u64 CHK[24]; static _Atomic u64 COUNT[24];
 static u64 NSMALL;
 #ifdef TRIES
@@ -166,13 +168,15 @@ static u32 *SKR;                           /* kr of the small blocks, in SORD or
 static void patfill(u8 *restrict d, u64 len, u64 *off) {
     while (len) {
         u64 m = len < CHP ? len : CHP;
-        for (int g = 0; g < NPATP; g += 4) {
+        int g = 0;
+        for (; g + 4 <= NPAT; g += 4) {
             const u8 *restrict a = PAT[g] + off[g], *restrict b = PAT[g + 1] + off[g + 1];
             const u8 *restrict c = PAT[g + 2] + off[g + 2], *restrict e = PAT[g + 3] + off[g + 3];
             if (g == 0) for (u64 i = 0; i < m; i++) d[i] = a[i] | b[i] | c[i] | e[i];
             else for (u64 i = 0; i < m; i++) d[i] |= a[i] | b[i] | c[i] | e[i];
         }
-        for (int g = 0; g < NPATP; g++) { off[g] += m; if (off[g] >= PLEN[g]) off[g] %= PLEN[g]; }
+        for (; g < NPAT; g++) { const u8 *restrict a = PAT[g] + off[g]; for (u64 i = 0; i < m; i++) d[i] |= a[i]; }   /* the rest, no padding */
+        for (g = 0; g < NPAT; g++) { off[g] += m; if (off[g] >= PLEN[g]) off[g] %= PLEN[g]; }
         d += m; len -= m;
     }
 }
@@ -223,18 +227,16 @@ static void *walk_worker(void *arg) {
             u64 K0 = s * SN, K1 = K0 + SN; if (K1 > KMAX + 1) K1 = KMAX + 1;
             u64 n = K1 - K0;
             u64 off[MAXPAT], pf = 0;
-            for (int p = 0; p < NPATP; p++) off[p] = K0 % PLEN[p];
+            for (int p = 0; p < NPAT; p++) off[p] = K0 % PLEN[p];
 #ifdef TRIES
             for (int p = 0; p < NPAT; p++) for (int j = 0; j < PATNB[p]; j++) tp += landings(PATBLK[p][j], K0, K1);
 #endif
             for (u64 p0 = 0; p0 < n; p0 += PN) {
-                u64 pe = p0 + PN < n ? p0 + PN : n, want = pe + OV < n ? pe + OV : n;
-                if (pf < want) {                    /* pre-laid patterns, kept OV walls ahead of the walk */
+                u64 pe = p0 + PN < n ? p0 + PN : n, want = pe + LA < n ? pe + LA : n;
+                if (pf < want) {                    /* pre-laid patterns, kept LA walls (the longest piece-walked turn) ahead,
+                                                       so the piece is still in the first-level cache when it is walked */
                     P0 patfill(S + pf, want - pf, off); P1(0)
-                    if (pf == 0) {
-                        u64 c = OV < want ? OV : want;
-                        for (u64 i = 0; i < c; i++) S[i] |= cy[i];
-                    }
+                    for (u64 i = pf; i < want && i < OV; i++) S[i] |= cy[i];   /* landings carried from the last stretch */
                     pf = want;
                 }
                 i64 shift = pe == n ? (i64)n : 0;
@@ -311,6 +313,7 @@ int main(int argc, char **argv) {
     walk_blocks(root + 1000);
     if (T48 > TP) T48 = TP;
     OV = ((7 * T48 > B[NB - 1] ? 7 * T48 : B[NB - 1]) + 64 + CHP) & ~(u64)(CHP - 1);   /* the longest turn */
+    LA = (7 * T48 > TP ? 7 * T48 : TP) + 64;                                             /* the longest turn walked by piece */
     /* check: wall law start and the eight-step turn name the same closure, on every block-wing */
     u64 agree = 0, tried = 0;
     for (u64 b = NB0; b < NB; b++) {
