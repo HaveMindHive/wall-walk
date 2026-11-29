@@ -3,9 +3,11 @@
 A prime finder built on the wall walk, a method by Turaq Rayn-McLean. On an Apple M4 it counts every prime up to 10^11, 10^12 and 10^13 faster than primesieve 12.18, with exact counts.
 
 ## The method
-Every prime above 5 sits on a wing of a wall of 30: 30k + f, with f in {1, 7, 11, 13, 17, 19, 23, 29}. The blocks are the primes the walk has already named.
+The wall walk: each block (a prime the walk has already named) reads the seats it closes from its own wall index, by the wall law, and every prime the walk names becomes a block for the seats further out.
 
-**The wall law.** Block r = 30k_r + f_r closes wing f of wall k exactly when
+For speed, this finder lays its seats on walls of 30: 30k + f, with f in {1, 7, 11, 13, 17, 19, 23, 29}.
+
+**The wall law at width 30.** Block r = 30k_r + f_r closes wing f of wall k exactly when
 
   k ≡ f · f_r⁻¹ · k_r (mod r).
 
