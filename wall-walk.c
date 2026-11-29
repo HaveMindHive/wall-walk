@@ -340,7 +340,7 @@ int main(int argc, char **argv) {
     atomic_store(&NEXT, 0);
     for (int i = 0; i < T; i++) pthread_create(&th[i], NULL, walk_worker, NULL);
     for (int i = 0; i < T; i++) pthread_join(th[i], NULL);
-    u64 run = 3;
+    u64 run = TOP >= 5 ? 3 : TOP >= 3 ? 2 : TOP >= 2;   /* the three mirrors 2, 3, 5 that are <= TOP */
     for (u64 j = 0; j < NCHK; j++) {
         run += atomic_load(&COUNT[j]);
         printf("primes <= %llu : %llu\n", (unsigned long long)CHK[j], (unsigned long long)run);
