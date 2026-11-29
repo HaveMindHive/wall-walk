@@ -13,7 +13,7 @@ For speed, this finder lays its seats on walls of 30: 30k + f, with f in {1, 7, 
 
 Each block then walks its own eight-step turn of exactly r walls. A seat is prime exactly when no block with r² ≤ seat closes it.
 
-Both statements are proven in Lean 4 for every size: https://github.com/HaveMindHive/mirror-numbers-lean (passed Palomar's verification run). Paper: https://doi.org/10.5281/zenodo.24515599
+Both statements are proven in Lean 4 for every size: https://github.com/HaveMindHive/mirror-primes-pattern-lean (passed Palomar's verification run). Paper: https://doi.org/10.5281/zenodo.24515599
 
 The finder runs the method as two tools:
 - **The disqualifier** closes seats in bulk and never tests one. Seats off the wings never exist. Small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn.
