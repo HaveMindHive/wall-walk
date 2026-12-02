@@ -13,7 +13,7 @@ For speed, this finder lays its seats on walls of 30: 30k + f, with f in {1, 7, 
 
 Each block then walks its own eight-step turn of exactly r walls. A seat is prime exactly when no block with r² ≤ seat closes it.
 
-Both statements are proven in Lean 4 for every size: https://github.com/HaveMindHive/mirror-primes-pattern-lean (passed Palomar's verification run). Paper: https://doi.org/10.5281/zenodo.24515599
+Both statements are proven in Lean 4 for every size: https://github.com/HaveMindHive/mirror-primes-pattern-lean (checked by leanprover/comparator, and by the Palomar preflight that runs on every push to that repo). Paper: https://doi.org/10.5281/zenodo.24515599
 
 The finder runs the method as two tools:
 - **The disqualifier** closes seats in bulk and never tests one. Seats off the wings never exist. Small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn.
@@ -36,7 +36,8 @@ Run the race yourself:
 ```
 clang -O3 -mcpu=native -o wall-walk wall-walk.c -lpthread
 brew install primesieve
-python3 bench.py
+python3 bench.py          # races 10^10, 10^11, 10^12
+python3 bench.py --1e13   # adds the 10^13 race from the table
 ```
 Usage: `./wall-walk TOP THREADS` prints the count of primes up to each power of ten and up to TOP.
 
