@@ -46,4 +46,4 @@ Usage: `./wall-walk TOP THREADS` prints the count of primes up to each power of 
 - Exact at every top tested, up to 10^13. Above about 1.1·10^12 its stretches grow; tuning for higher ranges is next.
 - primesieve is a superb, mature tool. This is day one of the wall walk.
 
-Method: Turaq Rayn-McLean. Code written with Claude (Anthropic) under his direction. License: MIT.
+Method and code: Turaq Rayn-McLean. License: MIT.
