@@ -1,25 +1,20 @@
 # The Wall Walk
 
-A prime finder built on the wall walk, a method by Turaq Rayn-McLean. On an Apple M4 it counts every prime up to 10^11, 10^12 and 10^13 faster than primesieve 12.18, with exact counts.
+Method and code: Turaq Rayn-McLean.
 
-## The method
-The wall walk: each block (a prime the walk has already named) reads the seats it closes from its own wall index, by the wall law, and every prime the walk names becomes a block for the seats further out.
+There is no single formula for the primes pattern. It is a method. Every prime makes its own ripples and has its own formula, and the method is how the pattern is constructed from them. Primes are seated without checking up to the prime: each prime is named from the midpoint, without testing every seat.
 
-For speed, this finder lays its seats on walls of 30: 30k + f, with f in {1, 7, 11, 13, 17, 19, 23, 29}.
+**The offset number line.** Lay the number line against its mirror at an offset Q, so that n on the standard line faces Q − n on the mirror line. At Q = 11, 5 faces 6, 7 faces 4, 3 faces 8, and 11 faces 0. The middle of the offset, Q/2, is the midpoint, where the two lines meet.
 
-**The wall law at width 30.** Block r = 30k_r + f_r closes wing f of wall k exactly when
+**The midpoint of a split.** Two neighbouring primes p < q face each other on the offset line Q = p + q, with midpoint m = (p + q)/2. The walker leaves p with the blocks laid. Standing at x, it is the midpoint of the offset line Q = 2x, where p faces the seat 2x − p, read from the closures already laid. The first open seat p faces is q, and p faces it when the walker stands on the midpoint. From 23: 25 is closed by 5, 27 by 3, and at 26 the walker faces 29, open. 29 is named from the midpoint, 26. The proofs and the midpoint run are in https://github.com/HaveMindHive/mirror-numbers.
 
-  k ≡ f · f_r⁻¹ · k_r (mod r).
+**This finder** counts every prime up to a top with the same blocks. Each block, a prime the walk has already named, reads the seats it closes from its own wall index by the wall law, and every prime the walk names becomes a block for the seats further out. The disqualifier closes seats in bulk and never tests one. The laser reads what survives and touches 1.00 seat per prime found. Every closure comes from the wall law and the block turns, with no division in the walk. On an Apple M4 with 16 cores it counts the 346,065,536,839 primes up to 10^13 in 110.6 s (primesieve 12.18: 120.2 s), exact.
 
-Each block then walks its own eight-step turn of exactly r walls. A seat is prime exactly when no block with r² ≤ seat closes it.
+## The code
 
-Both statements are proven in Lean 4 for every size, as `wall_law_thirty` and `wall_walk_thirty` in https://github.com/HaveMindHive/mirror-primes-pattern-lean (both are among the compared theorems checked by leanprover/comparator, and by the Palomar preflight that runs on every push to that repo). Paper: https://doi.org/10.5281/zenodo.24515599
+The disqualifier closes seats in bulk and never tests one: small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn. The laser reads only what survives, 64 seats at a time, and jumps straight to each survivor. For speed the code lays seats in groups of 30, at 30k + f with f in {1, 7, 11, 13, 17, 19, 23, 29}; block r = 30k_r + f_r closes seat f of group k exactly when k ≡ f · f_r⁻¹ · k_r (mod r).
 
-The finder runs the method as two tools:
-- **The disqualifier** closes seats in bulk and never tests one. Seats off the wings never exist. Small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn.
-- **The laser** reads only what survives. It reads 64 seats at a time and jumps straight to each survivor. It touches 1.00 seat per prime found.
-
-Every closure comes from the wall law and the block turns, with no division in the walk.
+Proven in Lean 4 for every size: `wall_law_thirty` and `wall_walk_thirty` in https://github.com/HaveMindHive/mirror-primes-pattern-lean (checked by leanprover/comparator and by the Palomar preflight on every push). Paper: https://doi.org/10.5281/zenodo.24515599
 
 ## Results
 Apple M4 with 16 cores, all cores used, alternating runs, counts checked against the known values:
