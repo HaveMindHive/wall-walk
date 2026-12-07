@@ -1,3 +1,5 @@
+> **This repository has moved.** It now lives at [HaveMindMedia/mirror-primes/wall-walk](https://github.com/HaveMindMedia/mirror-primes/tree/main/wall-walk), with its full history. This copy is archived and read-only.
+
 # The Wall Walk
 
 Method and code: Turaq Rayn-McLean.
