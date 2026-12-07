@@ -33,6 +33,61 @@
  * Build: clang -O3 -mcpu=native -o wall-walk wall-walk-ponytail_v1.0_11-29-2026.c -lpthread
  *        clang -O3 -mcpu=native -DTRIES -o wall-walk-tries wall-walk-ponytail_v1.0_11-29-2026.c -lpthread   (-DPROF: time per part)
  */
+/* GLOSSARY. Every word of mine in this file, against its nearest standard term.
+ * Added 12-06-2026 at Kim Walisch's and danaj's request. Where a row says "no standard term",
+ * that is the honest answer and not a claim of importance.
+ *
+ *   my word          nearest standard thing                      exactly equal?
+ *   ---------------  ------------------------------------------  --------------
+ *   wall             one block of 30 consecutive integers,        yes
+ *                    i.e. one wheel-30 residue block. One byte.
+ *   wing             one of the 8 residues coprime to 30:         yes
+ *                    {1,7,11,13,17,19,23,29}. Seat = 30k + f.
+ *   the three        the wheel primes 2, 3, 5, removed by the     yes
+ *   mirrors          wheel rather than struck.
+ *   seat             a candidate integer 30k + f.                 yes, IN THIS FILE.
+ *                                                                 See the warning below.
+ *   block            a prime already named, now used to strike.   yes
+ *   landing,         a composite struck by a block, i.e. one      yes
+ *   closure          multiple marked.
+ *   turn             a block's full period: r walls, 8 landings.  no standard term.
+ *                    The period itself is standard; treating it
+ *                    as the indivisible unit is what differs.
+ *   strand           a turn widened to 7r walls and walked as     no standard term
+ *                    six 8-landing strands, skipping the 1/7
+ *                    already closed by block 7.
+ *   the wall law     the first landing of a turn in closed form:  no standard term
+ *                    k = f * fr^(-1) * kr (mod r), for
+ *                    r = 30*kr + fr. Lean: wall_law_width.
+ *   yard (OV)        the overflow area past the end of a          the area is standard
+ *                    stretch, sized to the LONGEST TURN, whose    (Verniquet 2015;
+ *                    contents are carried into the next stretch.  Oliveira e Silva).
+ *                                                                 The sizing rule and
+ *                                                                 the carry are the part
+ *                                                                 Kim flagged as new.
+ *   stretch          a segment.                                   yes
+ *   piece            a cache-sized sub-segment, 65536 walls.      yes
+ *   the              the striking phase.                           yes
+ *   disqualifier
+ *   the laser        the extraction and counting phase            yes
+ *                    (popcount, count-trailing-zeros).
+ *
+ * WARNING, and it is a real collision, not a quibble.
+ * "Seat" is used in TWO senses across my work and only one of them is in this file.
+ *   in this file          a seat is a candidate integer 30k + f.
+ *   in the number theory  the seat of a prime q is q - 1, and the BIRTH of q in base b is
+ *                         ord_b(q). Birth divides seat, they are not the same, and swapping
+ *                         one for the other is false at N = 37, which is small enough to
+ *                         check by hand.
+ * If you only read this file, use the first sense and ignore the second.
+ *
+ * ON THE BORROWED PARTS. Stated at line 24 of this file before any of this came up, and
+ * repeated here: segmenting into cache-sized pieces, pre-laid small-block patterns and
+ * popcount counting are standard practice in segmented prime counters such as primesieve.
+ * No outside code is used. Writing past the end of the array into an overflow area was done
+ * by Tristan Verniquet (2015) and in a closed-source program by Tomas Oliveira e Silva.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
