@@ -12,7 +12,7 @@ There is no single formula for the primes pattern. It is a method. Every prime m
 
 ## The code
 
-The disqualifier closes seats in bulk and never tests one: small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn. The laser reads only what survives, 64 seats at a time, and jumps straight to each survivor. For speed the code lays seats in groups of 30, at 30k + f with f in {1, 7, 11, 13, 17, 19, 23, 29}; block r = 30k_r + f_r closes seat f of group k exactly when k ≡ f · f_r⁻¹ · k_r (mod r).
+The disqualifier closes seats in bulk and never tests one: small blocks are laid as patterns by the wall law, middle blocks walk strands, and large blocks walk their plain turn. The laser reads only what survives, 64 seats at a time, and jumps straight to each survivor. For speed the code lays seats in groups of 30, at 30k + f with f in {1, 7, 11, 13, 17, 19, 23, 29}; block r = 30k_r + f_r closes seat f of group k exactly when k ≡ k_r + 30⁻¹(f_r − f) (mod r). This form is exact for every block from 7 up. The shorter k ≡ f · f_r⁻¹ · k_r agrees wherever k_r is nonzero, but is undefined at wall 0, where a block below 30 sits inside the first wall and f_r = r has no inverse.
 
 Proven in Lean 4 for every size: `wall_law_thirty` and `wall_walk_thirty` in https://github.com/HaveMindHive/mirror-primes-pattern-lean (checked by leanprover/comparator and by the Palomar preflight on every push). Paper: https://doi.org/10.5281/zenodo.24515599
 

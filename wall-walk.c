@@ -3,7 +3,12 @@
  *
  * The method, unchanged: walls of 30, eight wings per wall: 30k + f, f in {1,7,11,13,17,19,23,29}; 2, 3, 5 are the
  * three mirrors off the wings. Blocks are the primes the walk has already named. Block r = 30 kr + fr closes wing f
- * of wall k exactly when k = f * fr^(-1) * kr (mod r) (the wall law, Lean: FableImprovements.wall_law_width). A
+ * of wall k exactly when k = kr + 30^(-1) * (fr - f) (mod r) (the wall law, Lean:
+ * FableImprovements.wall_law_width). This is the universal form and it is exact for every block from
+ * 7 up. The shorter k = f * fr^(-1) * kr agrees wherever kr is nonzero but is UNDEFINED AT WALL 0,
+ * where blocks 7..29 sit inside the first wall, so kr = 0 and fr = r has no inverse: block 7 closes
+ * wing 1 at k = 3, and 30*3 + 1 = 91 = 7 * 13. The code at the TSTART line has always carried both
+ * branches; only this description was short. A
  * block's closures step through its own eight-step turn of exactly r walls. A seat is prime exactly when no block
  * with r*r <= seat closes it (Lean: FableImprovements.wall_walk_width).
  *
@@ -57,7 +62,7 @@
  *                    six 8-landing strands, skipping the 1/7
  *                    already closed by block 7.
  *   the wall law     the first landing of a turn in closed form:  no standard term
- *                    k = f * fr^(-1) * kr (mod r), for
+ *                    k = kr + 30^(-1) * (fr - f) (mod r), for
  *                    r = 30*kr + fr. Lean: wall_law_width.
  *   yard (OV)        the overflow area past the end of a          the area is standard
  *                    stretch, sized to the LONGEST TURN, whose    (Verniquet 2015;
